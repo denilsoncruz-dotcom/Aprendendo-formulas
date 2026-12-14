@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Instituto Fórmula — Painel de Estudos de Excel e Planilhas</title>
+<meta name="claude:search" content="Painel de estudos de Excel e Google Planilhas com professora de IA. Menu lateral preto, topo branco e detalhes em verde. O aluno envia a própria planilha (xlsx ou csv), pede uma tabela dinâmica ou fórmula e recebe o resultado calculado e o passo a passo. Inclui currículo, progresso e planilha de prática.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef2ef;--card:#fff;--top:#fff;--ink:#0b0f0d;--mute:#5a6860;--line:#d9e2dc;--g:#107c41;--gh:#0b5f31;--gs:#e1f3e8;--code:#f0f4f1;--on:#fff;--sh:0 1px 2px rgba(11,15,13,.06);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#080c0a;--card:#121916;--top:#121916;--ink:#eef4f0;--mute:#94a59b;--line:#222e27;--g:#22b866;--gh:#4ad085;--gs:#12291c;--code:#0b110e;--on:#04140a;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#080c0a;--card:#121916;--top:#121916;--ink:#eef4f0;--mute:#94a59b;--line:#222e27;--g:#22b866;--gh:#4ad085;--gs:#12291c;--code:#0b110e;--on:#04140a;--sh:none;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.shell{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+@media(max-width:960px){.shell{grid-template-columns:1fr}}
+.side{background:#0b0f0d;color:#cfdad3;padding:20px 16px;display:flex;flex-direction:column;gap:14px;border-right:1px solid #1b2520}
+.logo{display:flex;align-items:center;gap:11px;color:#fff;padding:2px 6px 12px;border-bottom:1px solid #1b2520}
+.mark{width:36px;height:36px;border-radius:9px;background:#107c41;display:grid;place-items:center;flex:none}
+.logo b{display:block;font-weight:800;font-size:1rem;letter-spacing:-.01em}
+.logo small{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#7f9187}
+.side h3{margin:4px 6px 0;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:#7f9187}
+.side input{width:100%;padding:9px 11px;border:1px solid #223029;border-radius:8px;background:#121915;color:#fff;font:inherit}
+.side input:focus,textarea:focus,select:focus{outline:2px solid var(--g);outline-offset:1px}
+.cur{overflow:auto;max-height:calc(100vh - 230px)}
+@media(max-width:960px){.cur{max-height:320px}}
+details{border-bottom:1px solid #18221c}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:10px 6px;font-weight:600;font-size:.84rem;color:#fff}
+summary::-webkit-details-marker{display:none}
+.n{width:22px;height:22px;border-radius:6px;background:#17231c;color:#3ddc84;display:grid;place-items:center;font-size:.68rem;font-weight:700}
+.cnt{margin-left:auto;font-size:.7rem;color:#7f9187;font-weight:500}
+.ls{display:flex;flex-direction:column;padding:0 0 8px 31px}
+.ls button{text-align:left;background:none;border:0;color:#a9b8af;padding:6px 9px;border-radius:7px;font:inherit;font-size:.82rem;cursor:pointer;display:flex;gap:8px;align-items:center}
+.ls button:hover{background:#151f19;color:#fff}
+.ls button.on{background:#107c41;color:#fff;font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;border:1.5px solid #3a4a41;flex:none}
+.ls .done .dot{background:#3ddc84;border-color:#3ddc84}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{background:var(--top);border-bottom:3px solid var(--g);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:var(--sh)}
+.top h1{margin:0;font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
+.top p{margin:0;color:var(--mute);font-size:.82rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--g);color:var(--on);border:1px solid var(--g);border-radius:8px;padding:9px 15px;font:600 .84rem Inter,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--gh);border-color:var(--gh)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.o{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.o:hover{border-color:var(--g);color:var(--g)}
+.btn.s{padding:6px 11px;font-size:.78rem}
+.body{padding:22px 28px 40px;display:flex;flex-direction:column;gap:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}.top,.body{padding-left:16px;padding-right:16px}}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--g);border-radius:10px;padding:14px 16px;box-shadow:var(--sh)}
+.kpi span{font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.kpi b{display:block;font-size:1.7rem;font-weight:800;letter-spacing:-.02em}
+.prog{height:5px;background:var(--line);border-radius:5px;margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--g);transition:width .4s}
+.work{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:1180px){.work{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);overflow:hidden}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ch h2{margin:0;font-size:1rem;font-weight:700}
+.ch small{display:block;color:var(--g);font-weight:700;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--mute);padding:6px 11px;font:600 .76rem Inter,sans-serif;cursor:pointer}
+.seg button.on{background:var(--g);color:var(--on)}
+#log{overflow-y:auto;height:min(58vh,520px);min-height:320px;padding:18px;display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:11px}.row.u{flex-direction:row-reverse}
+.av{width:32px;height:32px;border-radius:8px;background:#0b0f0d;color:#3ddc84;display:grid;place-items:center;font-weight:800;flex:none}
+.row.u .av{display:none}
+.bub{min-width:0;max-width:min(680px,100%)}
+.row.u .bub{background:var(--g);color:var(--on);padding:9px 14px;border-radius:12px 12px 3px 12px;font-weight:500}
+.bub p{margin:.4em 0}.bub p:first-child{margin-top:0}
+.bub pre{background:var(--code);border:1px solid var(--line);border-left:3px solid var(--g);border-radius:8px;padding:11px 13px;overflow-x:auto;margin:.7em 0}
+.bub code{font:.85em ui-monospace,Menlo,Consolas,monospace;background:var(--code);padding:1px 6px;border-radius:5px;color:var(--g)}
+.bub pre code{background:none;padding:0;color:var(--ink)}
+.bub ul,.bub ol{margin:.4em 0;padding-left:1.25em}
+.quick{display:flex;flex-wrap:wrap;gap:7px;padding:0 18px 12px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:5px 12px;font:600 .76rem Inter,sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--g);color:var(--g);background:var(--gs)}
+.send{display:flex;gap:9px;padding:14px 18px;border-top:1px solid var(--line);background:var(--bg)}
+textarea{flex:1;resize:none;padding:10px 13px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;min-height:44px;max-height:130px}
+.hint{font-size:.72rem;color:var(--mute);padding:0 18px 14px;background:var(--bg)}
+.err{color:#d6453a}
+.drop{margin:18px;border:2px dashed var(--line);border-radius:12px;padding:26px 16px;text-align:center;cursor:pointer;display:block;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--g);background:var(--gs)}
+.drop b{display:block;font-size:.95rem}.drop span{color:var(--mute);font-size:.8rem}
+.drop input{display:none}
+.pad{padding:0 18px 18px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tag{background:var(--gs);color:var(--g);border-radius:6px;padding:3px 9px;font-size:.72rem;font-weight:700}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:230px}
+table{border-collapse:collapse;width:100%;font-size:.78rem}
+th,td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#0b0f0d;color:#fff;position:sticky;top:0;font-weight:600}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:800;background:var(--gs);color:var(--g)}
+.pv{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
+@media(max-width:520px){.pv{grid-template-columns:1fr}}
+label{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);display:block}
+select{width:100%;margin-top:4px;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:.84rem}
+.sub{font-weight:700;font-size:.84rem;margin:14px 0 8px}
+.lab p{margin:0 0 12px;color:var(--mute);font-size:.84rem}
+.lab .btn{margin-right:6px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+  <div class="logo"><div class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></div><div><b>Instituto Fórmula</b><small>Escola de planilhas</small></div></div>
+  <h3>Currículo</h3>
+  <input type="search" id="q" placeholder="Buscar aula, ex.: PROCV" aria-label="Buscar aula">
+  <div class="cur" id="cur"></div>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <div><h1>Painel de Estudos</h1><p>Aprenda fórmulas e resolva sua própria planilha com a professora de IA</p></div>
+    <a class="btn" id="copy" target="_blank" rel="noopener">Fazer cópia da planilha de prática</a>
+  </header>
+  <div class="body">
+    <div class="kpis">
+      <div class="kpi"><span>Aulas no currículo</span><b id="kN">0</b></div>
+      <div class="kpi"><span>Concluídas</span><b id="kD">0</b></div>
+      <div class="kpi"><span>Seu progresso</span><b id="kP">0%</b><div class="prog"><i id="bar"></i></div></div>
+      <div class="kpi"><span>Plataformas</span><b>Excel + Sheets</b></div>
+    </div>
+
+    <div class="work">
+      <section class="card">
+        <div class="ch">
+          <div><small id="mod">Sala de aula</small><h2 id="topic">Converse com a professora</h2></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <div class="seg" id="plat"><button data-p="Excel e Google Planilhas" class="on">Ambos</button><button data-p="Excel">Excel</button><button data-p="Google Planilhas">Planilhas</button></div>
+            <button class="btn o s" id="done" hidden>Concluir aula</button>
+          </div>
+        </div>
+        <div id="log" aria-live="polite"></div>
+        <div class="quick" id="quick"></div>
+        <div class="send"><textarea id="in" rows="1" placeholder="Pergunte algo ou descreva o que precisa fazer na sua planilha..."></textarea><button class="btn" id="go">Enviar</button></div>
+        <div class="hint">A professora é uma IA e pode errar; confira o resultado na sua planilha.</div>
+      </section>
+
+      <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+        <section class="card">
+          <div class="ch"><div><small>Análise de dados</small><h2>Envie sua planilha</h2></div><button class="btn o s" id="clear" hidden>Remover</button></div>
+          <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xls,.csv"><b>Arraste o arquivo ou clique para escolher</b><span>Excel (.xlsx, .xls) ou .csv. A professora usa suas colunas reais para responder.</span></label>
+          <div class="pad" id="info" hidden>
+            <div class="meta" id="meta"></div>
+            <div class="tw" id="prev"></div>
+            <div class="sub">Montar tabela dinâmica</div>
+            <div class="pv">
+              <div><label for="selR">Linhas</label><select id="selR"></select></div>
+              <div><label for="selV">Valores</label><select id="selV"></select></div>
+              <div><label for="selF">Cálculo</label><select id="selF"><option value="n">Contagem</option><option value="s">Soma</option><option value="a">Média</option></select></div>
+            </div>
+            <button class="btn" id="mk" style="width:100%">Gerar tabela e ensinar como fazer</button>
+            <div class="tw" id="res" style="margin-top:12px" hidden></div>
+          </div>
+          <div class="pad" id="priv" style="font-size:.72rem;color:var(--mute)">O arquivo é lido no seu navegador. Só os nomes das colunas e uma amostra das primeiras linhas são enviados à IA.</div>
+        </section>
+        <section class="card lab">
+          <div class="ch"><div><small>Laboratório</small><h2>Planilha de prática</h2></div></div>
+          <div class="pad" style="padding-top:14px">
+            <p>Cada aluno recebe uma <b>cópia exclusiva</b> na própria conta Google. Ninguém vê as alterações dos outros.</p>
+            <a class="btn" id="copy2" target="_blank" rel="noopener">Fazer minha cópia</a><a class="btn o" id="view" target="_blank" rel="noopener">Apenas visualizar</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const SHEET="18Ww9N0Ow1a09FcLgbwMTaBxFlF-ODu20wLxaYVaBwCw",COPY="https://docs.google.com/spreadsheets/d/"+SHEET+"/copy";
+["copy","copy2"].forEach(i=>document.getElementById(i).href=COPY);
+document.getElementById("view").href="https://docs.google.com/spreadsheets/d/"+SHEET+"/edit?usp=sharing";
+const F={
+"Fundamentos":["SOMA","MÉDIA","MÁXIMO","MÍNIMO","CONT.NÚM","CONT.VALORES","ARRED","MOD","Referências absolutas ($)","Atalhos úteis"],
+"Lógica e condicionais":["SE","SES","E","OU","SEERRO","SOMASE","SOMASES","CONT.SE","CONT.SES","MÉDIASE","MÉDIASES","MAXIFS","MINIFS"],
+"Procura e referência":["PROCV","PROCX","PROCH","ÍNDICE","CORRESP","ÍNDICE + CORRESP","INDIRETO","FILTRO","ÚNICO","CLASSIFICAR"],
+"Texto":["CONCATENAR","TEXTO","ESQUERDA","DIREITA","EXT.TEXTO","PROCURAR","SUBSTITUIR","ARRUMAR","MAIÚSCULA","PRI.MAIÚSCULA","DIVIDIR TEXTO"],
+"Data e hora":["HOJE","AGORA","DATADIF","DIATRABALHO","DIAS ÚTEIS","MÊS","ANO","FIMMÊS"],
+"Análise de dados":["Tabela dinâmica","Formatação condicional","Validação de dados","Gráficos","Tabelas (Excel)"],
+"Avançado":["MATRIZ","ARRAYFORMULA","LET","XLOOKUP vs PROCV","SOMARPRODUTO","IMPORTRANGE","QUERY"]};
+const $=id=>document.getElementById(id),all=Object.values(F).flat();
+let platform="Excel e Google Planilhas",topic=null,hist=[],busy=false,done=new Set(),D=null;
+try{done=new Set(JSON.parse(localStorage.getItem("if-done")||"[]"))}catch(e){}
+$("kN").textContent=all.length;
+function stats(){const n=all.filter(x=>done.has(x)).length;$("kD").textContent=n;$("kP").textContent=Math.round(n/all.length*100)+"%";$("bar").style.width=(n/all.length*100)+"%"}
+function renderCur(f){f=(f||"").toLowerCase();const box=$("cur");box.textContent="";let i=0;
+ for(const [c,list] of Object.entries(F)){i++;const it=list.filter(x=>x.toLowerCase().includes(f));if(!it.length)continue;
+  const d=document.createElement("details");d.open=!!f||list.includes(topic)||i===1;
+  const s=document.createElement("summary");s.innerHTML='<span class="n">'+i+'</span><span></span><span class="cnt"></span>';
+  s.children[1].textContent=c;s.children[2].textContent=list.filter(x=>done.has(x)).length+"/"+list.length;d.appendChild(s);
+  const w=document.createElement("div");w.className="ls";
+  it.forEach(n=>{const b=document.createElement("button");b.className=(n===topic?"on ":"")+(done.has(n)?"done":"");b.innerHTML='<span class="dot"></span><span></span>';b.children[1].textContent=n;b.onclick=()=>pick(n,c);w.appendChild(b)});
+  d.appendChild(w);box.appendChild(d)}stats()}
+$("q").oninput=e=>renderCur(e.target.value);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function md(t){const bl=[];t=esc(t).replace(/```[a-z]*\n?([\s\S]*?)```/g,(m,c)=>{bl.push(c.replace(/\n$/,""));return "\u0000"+(bl.length-1)+"\u0000"});
+ const inl=s=>s.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>"),o=[];let l=null;
+ for(const ln of t.split("\n")){let m;
+  if(m=ln.match(/^\s*[-*]\s+(.*)/)){if(l!=="ul"){if(l)o.push("</"+l+">");o.push("<ul>");l="ul"}o.push("<li>"+inl(m[1])+"</li>")}
+  else if(m=ln.match(/^\s*\d+[.)]\s+(.*)/)){if(l!=="ol"){if(l)o.push("</"+l+">");o.push("<ol>");l="ol"}o.push("<li>"+inl(m[1])+"</li>")}
+  else{if(l){o.push("</"+l+">");l=null}if(m=ln.match(/^#+\s+(.*)/))o.push("<p><b>"+inl(m[1])+"</b></p>");else if(ln.trim())o.push("<p>"+inl(ln)+"</p>")}}
+ if(l)o.push("</"+l+">");return o.join("").replace(/\u0000(\d+)\u0000/g,(m,i)=>"<pre><code>"+bl[i]+"</code></pre>")}
+function add(role,text){const r=document.createElement("div");r.className="row "+(role==="user"?"u":"a");
+ const av=document.createElement("div");av.className="av";av.textContent="P";const b=document.createElement("div");b.className="bub";
+ if(role==="user")b.textContent=text;else b.innerHTML=md(text);r.append(av,b);$("log").appendChild(r);$("log").scrollTop=$("log").scrollHeight;return b}
+const SYS=`Você é a Professora Fórmula, docente de Excel e Google Planilhas de uma escola de excelência: paciente, rigorosa e didática. Responda sempre em português do Brasil.
+Ao ensinar uma fórmula: 1) para que serve; 2) sintaxe com cada argumento; 3) exemplo prático realista com mini tabela em texto e fórmula pronta em bloco de código; 4) passo a passo de onde clicar no Excel e no Google Planilhas (QUERY, ARRAYFORMULA e IMPORTRANGE só existem no Google Planilhas; FILTRO, PROCX e LET dependem da versão do Excel); 5) erros comuns (#N/D, #VALOR!, #REF!, #NOME?); 6) termine com um mini exercício e espere a resposta. Corrija com gentileza.
+Use nomes de funções em português como no Excel brasileiro. Seja concisa (cerca de 350 palavras) e avance por etapas. Não invente recursos. A plataforma preferida do aluno é: {P}.
+Se o aluno enviou a planilha dele (dados abaixo), responda SEMPRE com os nomes reais das colunas, letras de coluna e intervalos reais (ex.: B2:B501), nunca com exemplos genéricos. Para tabela dinâmica, dê o passo a passo exato (Inserir > Tabela dinâmica, o que arrastar para Linhas, Colunas, Valores e qual resumo escolher) no Excel e no Google Planilhas, e uma fórmula alternativa equivalente. Se faltar informação, assuma o mais provável e diga qual assumiu. Existe também uma planilha de prática pública que você não vê.
+{D}`;
+const API_URL="COLE_AQUI_A_URL_DO_SEU_WORKER";
+async function ask(text){if(busy)return;
+ busy=true;$("go").disabled=true;$("mk").disabled=true;hist.push({role:"user",content:text});add("user",text);
+ const out=add("assistant","");out.textContent="Preparando a resposta...";
+ const system=SYS.replace("{P}",platform).replace("{D}",D?D.ctx:"");
+ try{
+  if(API_URL.startsWith("COLE"))throw{code:"config"};
+  const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system,messages:hist})});
+  const j=await res.json().catch(()=>({}));
+  if(res.status===429)throw{code:"rate"};
+  if(!res.ok||!j.text)throw{code:"fail"};
+  out.innerHTML=md(j.text);hist.push({role:"assistant",content:j.text});$("log").scrollTop=$("log").scrollHeight;
+ }catch(e){hist.pop();out.className="bub err";
+  out.textContent=e&&e.code==="config"?"Configuração pendente: coloque a URL do servidor (Worker) na constante API_URL do index.html.":e&&e.code==="rate"?"O limite de uso da IA foi atingido por agora. Aguarde um pouco e tente de novo. Enquanto isso, o currículo e a tabela dinâmica continuam funcionando.":"Não consegui falar com a professora agora. Tente novamente em instantes."}
+ busy=false;$("go").disabled=false;$("mk").disabled=false;quick()}
+function quick(){const q=$("quick");q.textContent="";
+ const o=D?["Montar uma tabela dinâmica com minha base","Sugerir fórmulas úteis para esta planilha","Achar problemas nos meus dados","Criar um gráfico com esses dados"]:topic?["Mais um exemplo","Passo a passo no Excel","Passo a passo no Google Planilhas","Me dê um exercício","Erros comuns"]:["Sou iniciante, por onde começo?","SOMASE ou SOMASES?","PROCV ou ÍNDICE+CORRESP?"];
+ o.forEach(t=>{const b=document.createElement("button");b.className="chip";b.textContent=t;b.onclick=()=>ask(t);q.appendChild(b)})}
+function pick(n,c){topic=n;hist=[];$("log").textContent="";$("topic").textContent=n;$("mod").textContent="Aula · "+c;$("done").hidden=false;
+ $("done").textContent=done.has(n)?"Concluída ✓":"Concluir aula";renderCur($("q").value);ask("Quero aprender sobre: "+n+". Comece a aula do zero, passo a passo.")}
+$("done").onclick=()=>{if(!topic)return;done.has(topic)?done.delete(topic):done.add(topic);try{localStorage.setItem("if-done",JSON.stringify([...done]))}catch(e){}
+ $("done").textContent=done.has(topic)?"Concluída ✓":"Concluir aula";renderCur($("q").value)};
+$("plat").onclick=e=>{const b=e.target.closest("button");if(!b)return;platform=b.dataset.p;[...$("plat").children].forEach(x=>x.classList.toggle("on",x===b))};
+$("go").onclick=()=>{const v=$("in").value.trim();if(!v)return;$("in").value="";ask(v)};
+$("in").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("go").click()}};
+
+/* ---- planilha do aluno ---- */
+const colL=i=>{let s="";i++;while(i>0){s=String.fromCharCode(65+(i-1)%26)+s;i=Math.floor((i-1)/26)}return s};
+const num=v=>{if(typeof v==="number")return v;if(v==null||v==="")return NaN;let s=String(v).replace(/[R$\s%]/g,"");if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");return Number(s)};
+const fmt=n=>n.toLocaleString("pt-BR",{maximumFractionDigits:2});
+function table(head,rows,numCols){return"<table><thead><tr>"+head.map((h,i)=>"<th"+(numCols&&numCols.includes(i)?' class="r"':"")+">"+esc(h)+"</th>").join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr"+(r.tot?' class="tot"':"")+">"+r.c.map((c,i)=>"<td"+(numCols&&numCols.includes(i)?' class="r"':"")+">"+esc(c)+"</td>").join("")+"</tr>").join("")+"</tbody></table>"}
+async function load(f){
+ if(!f)return;if(!window.XLSX){add("assistant","Não consegui carregar o leitor de planilhas. Recarregue a página.");return}
+ try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});const sn=wb.SheetNames[0];
+  const raw=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:"",raw:true}).filter(r=>r.some(c=>c!==""));
+  if(raw.length<2)throw 0;const head=raw[0].map((h,i)=>String(h||"Coluna "+colL(i)).trim()),rows=raw.slice(1);
+  const isNum=head.map((h,i)=>{const v=rows.map(r=>r[i]).filter(x=>x!=="");return v.length&&v.filter(x=>!isNaN(num(x))).length/v.length>.8});
+  const tsv=[head.join("\t"),...rows.slice(0,12).map(r=>head.map((h,i)=>String(r[i]??"")).join("\t"))].join("\n");
+  const ctx=`PLANILHA DO ALUNO: arquivo "${f.name}", aba "${sn}", ${rows.length} linhas de dados (linha 1 = cabeçalho, dados de 2 a ${rows.length+1}).\nColunas: `+head.map((h,i)=>colL(i)+" = "+h+(isNum[i]?" (número)":" (texto)")).join("; ")+`.\nAmostra (TSV):\n`+tsv.slice(0,5000);
+  D={head,rows,isNum,ctx};
+  $("meta").innerHTML=[f.name,rows.length+" linhas",head.length+" colunas"].map(t=>'<span class="tag">'+esc(t)+"</span>").join("");
+  $("prev").innerHTML=table(head,rows.slice(0,6).map(r=>({c:head.map((h,i)=>r[i]??"")})),head.map((h,i)=>i).filter(i=>isNum[i]));
+  const opt=(a)=>a.map(i=>'<option value="'+i+'">'+esc(head[i])+"</option>").join("");
+  const idx=head.map((h,i)=>i);$("selR").innerHTML=opt(idx.filter(i=>!isNum[i]).concat(idx.filter(i=>isNum[i])));$("selV").innerHTML=opt(idx.filter(i=>isNum[i]).concat(idx.filter(i=>!isNum[i])));
+  const ci=head.findIndex(h=>/cidade|city|munic/i.test(h));if(ci>=0)$("selR").value=ci;
+  $("info").hidden=false;$("drop").hidden=true;$("clear").hidden=false;$("res").hidden=true;
+  add("assistant","Recebi **"+esc(f.name)+"** com "+rows.length+" linhas e "+head.length+" colunas. Diga o que precisa, por exemplo: **\"faça uma tabela dinâmica com as cidades nas linhas e a quantidade de vendas nos valores\"**, ou use o painel ao lado para gerar a tabela e eu ensino o passo a passo.");quick();
+ }catch(e){add("assistant","Não consegui ler esse arquivo. Envie um .xlsx, .xls ou .csv com o cabeçalho na primeira linha.")}}
+$("file").onchange=e=>load(e.target.files[0]);
+["dragover","dragenter"].forEach(ev=>$("drop").addEventListener(ev,e=>{e.preventDefault();$("drop").classList.add("over")}));
+["dragleave","drop"].forEach(ev=>$("drop").addEventListener(ev,e=>{e.preventDefault();$("drop").classList.remove("over")}));
+$("drop").addEventListener("drop",e=>load(e.dataTransfer.files[0]));
+$("clear").onclick=()=>{D=null;$("file").value="";$("info").hidden=true;$("drop").hidden=false;$("clear").hidden=true;quick()};
+$("mk").onclick=()=>{if(!D)return;const r=+$("selR").value,v=+$("selV").value,fn=$("selF").value,g=new Map();
+ D.rows.forEach(x=>{const k=String(x[r]===""?"(vazio)":x[r]).trim();const o=g.get(k)||{n:0,s:0,m:0};o.n++;const n=num(x[v]);if(!isNaN(n)){o.s+=n;o.m++}g.set(k,o)});
+ const val=o=>fn==="n"?o.n:fn==="s"?o.s:(o.m?o.s/o.m:0),lab=fn==="n"?"Contagem de ":fn==="s"?"Soma de ":"Média de ";
+ const arr=[...g].map(([k,o])=>[k,val(o)]).sort((a,b)=>b[1]-a[1]);
+ const tot=fn==="a"?(()=>{let s=0,m=0;g.forEach(o=>{s+=o.s;m+=o.m});return m?s/m:0})():arr.reduce((a,b)=>a+b[1],0);
+ $("res").innerHTML=table([D.head[r],lab+D.head[v]],[...arr.map(a=>({c:[a[0],fmt(a[1])]})),{tot:1,c:["Total geral",fmt(tot)]}],[1]);$("res").hidden=false;
+ const fname=fn==="n"?"Contagem":fn==="s"?"Soma":"Média";
+ ask(`Montei uma tabela dinâmica com a minha base: Linhas = "${D.head[r]}", Valores = ${fname} de "${D.head[v]}". O resultado que calculei (${arr.length} grupos, total ${fmt(tot)}) começa por: `+arr.slice(0,6).map(a=>a[0]+" = "+fmt(a[1])).join("; ")+`. Ensine o passo a passo exato para fazer essa mesma tabela dinâmica no Excel e no Google Planilhas usando os nomes reais das colunas, e mostre uma fórmula alternativa (${fn==="n"?"CONT.SE":fn==="s"?"SOMASE":"MÉDIASE"} ou QUERY) com os intervalos reais.`)};
+
+renderCur();quick();
+add("assistant","Bem-vindo(a) ao **Instituto Fórmula**. Eu sou a Professora Fórmula.\n\n- Escolha uma aula no **currículo** à esquerda e eu ensino do zero.\n- Ou **envie sua planilha** no painel ao lado e peça o que precisa: tabela dinâmica, fórmulas, gráficos.\n\nComo posso ajudar?");
+</script>
+</body>
+</html>
